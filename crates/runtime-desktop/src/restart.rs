@@ -13,10 +13,12 @@ $arguments = $env:ZED_RESTART_ARGUMENTS
 foreach ($name in 'PID','EXECUTABLE','ARGUMENTS') {
     Remove-Item "Env:ZED_RESTART_$name" -ErrorAction SilentlyContinue
 }
-$launcher = $env:SUNBIRD_RESTART_EXE
+$launcher = $env:VIOLYTRA_RESTART_EXE
+$rArgs = $env:VIOLYTRA_RESTART_ARGS
+if (!$launcher) { $launcher = $env:SUNBIRD_RESTART_EXE; $rArgs = $env:SUNBIRD_RESTART_ARGS }
 if ($launcher -and (Test-Path -LiteralPath $launcher -PathType Leaf)) {
     $exePath = $launcher
-    $arguments = "$env:SUNBIRD_RESTART_ARGS $arguments"
+    $arguments = "$rArgs $arguments"
 }
 while (Get-Process -Id $oldPid -ErrorAction SilentlyContinue) {
     Start-Sleep -Seconds 0.1

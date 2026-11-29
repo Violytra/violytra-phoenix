@@ -28,6 +28,7 @@ interface Listed {
 // The `// @` lines crates/runtime reads in Header and permissions.rs.
 const banner = (manifest: Phoenix.Manifest): string => {
   const { permissions = [] } = manifest;
+  const minViolytra = (manifest as any).minViolytra ?? manifest.minSunbird;
   return [
     `// @description ${manifest.description}`,
     `// @version ${manifest.version}`,
@@ -35,7 +36,7 @@ const banner = (manifest: Phoenix.Manifest): string => {
     manifest.enabled === false && '// @enabled false',
     manifest.warning && `// @warning ${manifest.warning}`,
     manifest.unlisted && '// @unlisted',
-    manifest.minSunbird && `// @min-sunbird ${manifest.minSunbird}`,
+    minViolytra && `// @min-violytra ${minViolytra}`,
     permissions.length > 0 && `// @permissions ${permissions.join(' ')}`,
   ].filter((line): line is string => typeof line === 'string').join('\n');
 };
@@ -72,7 +73,14 @@ if (existsSync(so)) {
   );
   // The desktop launchers compare these with their own copy and replace themselves before starting Discord.
   const launcher_crcs = Object.fromEntries(
-    ['sunbird-linux.sh', 'sunbird-macos.sh', 'sunbird-windows-x86_64.exe']
+    [
+      'sunbird-linux.sh',
+      'sunbird-macos.sh',
+      'sunbird-windows-x86_64.exe',
+      'violytra-linux.sh',
+      'violytra-macos.sh',
+      'violytra-windows-x86_64.exe',
+    ]
       .filter((name) => existsSync(`${out}${name}`))
       .map((name) => [name, crc32(readFileSync(`${out}${name}`))]),
   );

@@ -264,6 +264,7 @@ fn replace_launcher(home: &Path, launcher: &Path, expected: u32) -> Result<bool,
       .stdout(Stdio::null())
       .stderr(Stdio::null());
    if let Some(site) = script_value(&text, "site") {
+      command.env("VIOLYTRA_SITE", &site);
       command.env("SUNBIRD_SITE", site);
    }
    let status = command.status();

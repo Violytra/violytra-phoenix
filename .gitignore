@@ -10,7 +10,9 @@
 !AGENTS.md
 !Cargo.lock
 !Cargo.toml
+!NOTICE
 !README.md
+!REBRAND.md
 !flake.lock
 !flake.nix
 
@@ -43,6 +45,7 @@
 !docs/
 !docs/phoenix-*.json
 !docs/phoenix-*.md
+!docs/violytra-*.md
 
 !frida/
 !frida/*.js
