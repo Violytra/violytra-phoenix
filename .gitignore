@@ -45,6 +45,7 @@
 !docs/
 !docs/phoenix-*.json
 !docs/phoenix-*.md
+!docs/violytra-*.md
 
 !frida/
 !frida/*.js

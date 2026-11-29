@@ -166,7 +166,7 @@ mod windows {
          MessageBoxW(
             ptr::null_mut(),
             wide(text).as_ptr(),
-            wide("Sunbird").as_ptr(),
+            wide("Violytra").as_ptr(),
             0x10,
          )
       };
@@ -180,7 +180,7 @@ mod windows {
          MessageBoxW(
             ptr::null_mut(),
             wide(text).as_ptr(),
-            wide("Sunbird").as_ptr(),
+            wide("Violytra").as_ptr(),
             0x24,
          ) == 6
       }
