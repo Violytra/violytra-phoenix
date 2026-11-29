@@ -1,5 +1,5 @@
 //! Desktop Phoenix's User Settings: Discord's own **Phoenix** page shown, and a
-//! native **Sunbird** entry under the sidebar that opens Sunbird's GPUI page.
+//! native **Violytra** entry under the sidebar that opens Violytra's GPUI page.
 //!
 //! All patches are build-independent anchor lookups run from [`crate::prepare`]
 //! before Discord's threads:
@@ -9,11 +9,11 @@
 //! 2. The sidebar's entry push gets a native **Sunbird** row, built by Log
 //!    Out's own constructor and pushed right before Log Out (so under Phoenix),
 //!    and `host::section` (the one loader of `account-loading`) draws
-//!    [`gpui::render_sunbird_page`] instead of the active page while Sunbird is
+//!    [`gpui::render_sunbird_page`] instead of the active page while Violytra is
 //!    open.
 //! 3. Discord's page-changed handler, which the page setters a sidebar row runs
 //!    call after storing the page (even when it stays the same), closes
-//!    Sunbird, so any sidebar row leaves it.
+//!    Violytra, so any sidebar row leaves it.
 //!
 //! The active page byte is never written: no page id is free (every value in
 //! `0..30` is a real page, and over a thousand sites read the byte). While
@@ -486,8 +486,8 @@ fn hook_header(
 
 /// Sunbird's name, as Discord's own page names are built.
 fn sunbird_title(sret: *mut c_void, title: &Title) -> *mut c_void {
-   const KEY: &str = "SUNBIRD";
-   const NAME: &str = "Sunbird";
+   const KEY: &str = "VIOLYTRA";
+   const NAME: &str = "Violytra";
    /// No translation has it, so translate falls back to [`NAME`].
    const HASH: u64 = 0x5355_4E42_4952_4400;
 
@@ -705,7 +705,7 @@ fn push_sunbird(push: PushFn, list: *mut c_void, rows: &Rows) {
    const ID: &str = "sunbird-settings";
    let mut entry = [0u64; MAX_ENTRY / 8];
    let closure = [0u64; MAX_CLOSURE / 8];
-   let label = SharedString::from_static("Sunbird");
+   let label = SharedString::from_static("Violytra");
    let open = OPEN.load(Ordering::Acquire);
    // SAFETY: the constructor fills the entry (at most `MAX_ENTRY` bytes) and
    // moves in the static label and the closure's `size` zero bytes, boxed with
