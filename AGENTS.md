@@ -1,5 +1,7 @@
 # AGENTS.md
 
+> Violytra Phoenix bootstrap note: this fork is based on Sunbird. Many names/endpoints/identifiers still use Sunbird/Phoenix upstream conventions; see `REBRAND.md` before making broad renames.
+
 Phoenix Unlock patches Phoenix, Discord's native Rust client, and runs TypeScript plugins inside it. The mobile target is build 356.7 Alpha (`versionCode` 356207). "Phoenix" is Discord's client; the runtime, crates, and plugin global are all named `phoenix`.
 
 Read this file before changing code. Every fact here cost someone hours to learn.

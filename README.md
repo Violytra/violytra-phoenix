@@ -1,3 +1,20 @@
+# Violytra Phoenix (bootstrap)
+
+Violytra Phoenix is the in-progress migration of Violytra to a Phoenix/Discord-native Rust client base, forked from [Sunbird](https://github.com/sunbird-tools/sunbird).
+
+> **Status: bootstrap/fork.** This repository is not yet a finished Violytra product. Branding, update endpoints, package IDs, plugin catalog, signing/distribution, and Violytra-specific features are being migrated. See [REBRAND.md](REBRAND.md) for the inventory and [NOTICE](NOTICE) for attribution/licensing.
+
+## Violytra migration goals
+
+- Fork Sunbird as the technical base (EUPL-1.2 preserved).
+- Rebrand and remove Sunbird-specific distribution/branding where appropriate.
+- Port Violytra features on top of Phoenix: settings, plugin management, themes/customization MVP, beta-capable manager/install flow, plugin template/docs.
+- Keep current RN/Android Violytra maintained for critical fixes during migration.
+
+## Upstream base
+
+This fork keeps upstream Sunbird code and documentation as reference while bootstrap work proceeds. Upstream Sunbird information below may still refer to Sunbird names/endpoints until replaced.
+
 <div align="center">
 
 <picture>
@@ -5,7 +22,7 @@
   <img src=".github/assets/sunbird-light.svg" width="88" alt="">
 </picture>
 
-# Sunbird
+## Sunbird (upstream)
 
 A client modification and plugin platform for Discord Phoenix.
 
