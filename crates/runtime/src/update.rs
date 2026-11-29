@@ -1,6 +1,6 @@
-//! Tells the user when the site ships a newer Phoenix Unlock: a newer loader,
-//! or plugin bundles that differ from the installed ones. The site publishes
-//! both in `version.json` (`web/tools/bundle-plugins.ts`).
+//! Tells the user when Violytra Phoenix ships a newer loader, or plugin bundles
+//! that differ from the installed ones. The feed publishes both in `version.json`
+//! (`web/tools/bundle-plugins.ts`).
 //!
 //! Plugin updates download each changed `plugins/<name>.js`, verify its CRC-32
 //! against `version.json` and hot-reload it. A loader update is the platform's
@@ -30,8 +30,9 @@ use crate::{
 };
 /// This build's version, `<UTC commit date>-<short hash>` (`build.rs`).
 pub const VERSION: &str = env!("PHOENIX_VERSION");
-pub const SITE: &str = "https://sunbird.tools/";
-pub const ASSETS: &str = "https://assets.sunbird.tools/";
+// TODO(violytra-phoenix): point these at Violytra-controlled endpoints before release.
+pub const SITE: &str = "https://violytra.app/";
+pub const ASSETS: &str = "https://assets.violytra.app/phoenix/";
 
 /// Where `bundle-plugins.ts` reads the version from the loader the site ships.
 #[used]

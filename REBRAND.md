@@ -12,8 +12,11 @@ Bootstrap started. This is **not** a complete rebrand. The fork currently preser
 - [x] Added `NOTICE` with Violytra + upstream Sunbird attribution and EUPL-1.2 note.
 - [x] Added this `REBRAND.md` inventory.
 - [x] Updated `README.md` with Violytra Phoenix bootstrap identity and upstream attribution.
-- [ ] Mechanical rename of user-facing "Sunbird" branding across UI/docs/scripts.
-- [ ] Update update/feed endpoints (`assets.sunbird.tools`, `sunbird.tools`) to Violytra-controlled endpoints.
+- [x] Added bootstrap note to `AGENTS.md`.
+- [x] Changed default update/feed endpoint constants in `crates/runtime/src/update.rs` to Violytra placeholders (TODO: real endpoints).
+- [x] Renamed mobile settings row title/comment from Sunbird to Violytra (`crates/runtime-mobile/src/settings/mod.rs`).
+- [ ] Mechanical rename of remaining user-facing "Sunbird" branding across UI/docs/scripts.
+- [ ] Update all update/feed endpoints (`assets.sunbird.tools`, `sunbird.tools`) across scripts/docs/workflows.
 - [ ] Rename package/app identifiers, env vars, and artifact names where safe.
 - [ ] Audit signing keys/trust model for Violytra distribution.
 - [ ] Remove/replace Sunbird bundled plugin catalog defaults with Violytra catalog.
