@@ -30,9 +30,9 @@ use crate::{
 };
 /// This build's version, `<UTC commit date>-<short hash>` (`build.rs`).
 pub const VERSION: &str = env!("PHOENIX_VERSION");
-// TODO(violytra-phoenix): point these at Violytra-controlled endpoints before release.
-pub const SITE: &str = "https://violytra.app/";
-pub const ASSETS: &str = "https://assets.violytra.app/phoenix/";
+// TODO(violytra-phoenix): point these at final Violytra-controlled endpoints before release.
+pub const SITE: &str = "https://violytra.cc.cd/";
+pub const ASSETS: &str = "https://violytra.cc.cd/phoenix/";
 
 /// Where `bundle-plugins.ts` reads the version from the loader the site ships.
 #[used]
