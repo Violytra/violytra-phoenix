@@ -869,22 +869,26 @@ unsafe extern "system" {
    fn RegCloseKey(key: isize) -> i32;
 }
 
-/// `%LOCALAPPDATA%\Sunbird\sunbird.exe`, or the launcher that started this
-/// Discord when it is an installed `sunbird.exe`.
+/// `%LOCALAPPDATA%\Violytra\violytra.exe` (or legacy Sunbird path), or the
+/// launcher that started this Discord when it is an installed launcher.
 fn launcher() -> Option<PathBuf> {
-   let started = std::env::var_os("SUNBIRD_RESTART_EXE")
+   let started = std::env::var_os("VIOLYTRA_RESTART_EXE")
+      .or_else(|| std::env::var_os("SUNBIRD_RESTART_EXE"))
       .map(PathBuf::from)
       .filter(|path| {
          path.is_file()
-            && path
-               .file_name()
-               .is_some_and(|name| name.eq_ignore_ascii_case("sunbird.exe"))
+            && path.file_name().is_some_and(|name| {
+               name.eq_ignore_ascii_case("sunbird.exe") || name.eq_ignore_ascii_case("violytra.exe")
+            })
       });
    started.or_else(|| {
-      let installed = PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
-         .join("Sunbird")
-         .join("sunbird.exe");
-      installed.is_file().then_some(installed)
+      let local = PathBuf::from(std::env::var_os("LOCALAPPDATA")?);
+      let violytra = local.join("Violytra").join("violytra.exe");
+      if violytra.is_file() {
+         return Some(violytra);
+      }
+      let sunbird = local.join("Sunbird").join("sunbird.exe");
+      sunbird.is_file().then_some(sunbird)
    })
 }
 
@@ -894,7 +898,7 @@ fn set_autostart(enabled: bool) -> Result<(), Error> {
    let command = if enabled {
       let launcher = launcher().ok_or_else(|| {
          Error::Platform {
-            message: "the Sunbird launcher is not installed".to_owned(),
+            message: "the Violytra launcher is not installed".to_owned(),
          }
       })?;
       let quoted = format!("\"{}\"", launcher.display());
