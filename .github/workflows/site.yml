@@ -73,11 +73,14 @@ jobs:
       - run: |
           mv desktop/desktop-Windows-X64/phoenix.dll web/plugins/phoenix-windows-x86_64.dll
           mv desktop/desktop-Windows-X64/phoenix-inject.exe web/plugins/sunbird-windows-x86_64.exe
+          cp web/plugins/sunbird-windows-x86_64.exe web/plugins/violytra-windows-x86_64.exe
           mv desktop/desktop-Linux-X64/libphoenix.so web/plugins/libphoenix-linux-x86_64.so
           mv desktop/desktop-Linux-ARM64/libphoenix.so web/plugins/libphoenix-linux-aarch64.so
           mv desktop/desktop-macOS-ARM64/libphoenix.dylib web/plugins/libphoenix-macos-arm64.dylib
           cp scripts/sunbird-linux.sh web/plugins/sunbird-linux.sh
           cp scripts/sunbird-macos.sh web/plugins/sunbird-macos.sh
+          cp scripts/sunbird-linux.sh web/plugins/violytra-linux.sh
+          cp scripts/sunbird-macos.sh web/plugins/violytra-macos.sh
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
