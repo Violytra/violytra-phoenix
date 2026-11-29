@@ -108,9 +108,9 @@ extern "C" fn init() {
 #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
 fn desktop() {
    logging();
-   if env::var_os("SUNBIRD_GATE_ONLY").is_some() {
+   if env::var_os("VIOLYTRA_GATE_ONLY").is_some() || env::var_os("SUNBIRD_GATE_ONLY").is_some() {
       match panic::catch_unwind(AssertUnwindSafe(phoenix_runtime_desktop::open_gate_only)) {
-         Ok(Ok(())) => log::info!("SUNBIRD_GATE_ONLY: only the access gate is open"),
+         Ok(Ok(())) => log::info!("VIOLYTRA_GATE_ONLY: only the access gate is open"),
          Ok(Err(err)) => log::error!("phoenix could not open the access gate: {err}"),
          Err(_) => log::error!("phoenix panicked while opening the access gate"),
       }

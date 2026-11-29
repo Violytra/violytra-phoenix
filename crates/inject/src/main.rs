@@ -136,14 +136,15 @@ mod windows {
       fn MessageBoxW(window: Handle, text: *const u16, caption: *const u16, kind: u32) -> i32;
    }
 
-   /// Where the site serves `version.json` and the loaders. `SUNBIRD_SITE`
-   /// points it at a local server for testing; anything else must be https,
-   /// since what it serves is loaded into Discord.
+   /// Where the site serves `version.json` and the loaders. `VIOLYTRA_SITE`
+   /// (or legacy `SUNBIRD_SITE`) points it at a local server for testing;
+   /// anything else must be https, since what it serves is loaded into Discord.
    fn site() -> misstep::Result<String> {
-      let site =
-         env::var("SUNBIRD_SITE").unwrap_or_else(|_| "https://assets.sunbird.tools".to_owned());
+      let site = env::var("VIOLYTRA_SITE")
+         .or_else(|_| env::var("SUNBIRD_SITE"))
+         .unwrap_or_else(|_| "https://assets.violytra.app/phoenix".to_owned());
       if !site_allowed(&site) {
-         misstep::bail!("SUNBIRD_SITE must be https:// or a localhost server, not {site}");
+         misstep::bail!("VIOLYTRA_SITE/SUNBIRD_SITE must be https:// or a localhost server, not {site}");
       }
       Ok(site)
    }
@@ -346,15 +347,19 @@ mod windows {
    }
 
    /// Set for the launcher a self-update starts, so it doesn't update again.
-   const SELF_UPDATED: &str = "SUNBIRD_SELF_UPDATED";
+   const SELF_UPDATED: &str = "VIOLYTRA_SELF_UPDATED";
+   const SELF_UPDATED_LEGACY: &str = "SUNBIRD_SELF_UPDATED";
 
    pub fn run() -> misstep::Result<()> {
       let local = PathBuf::from(env::var_os("LOCALAPPDATA").context("LOCALAPPDATA is unset")?);
       let home = local.join("Sunbird");
-      let self_updated = env::var_os(SELF_UPDATED).is_some();
+      let self_updated = env::var_os(SELF_UPDATED).is_some() || env::var_os(SELF_UPDATED_LEGACY).is_some();
       // SAFETY: the launcher is single-threaded. Removed so Discord and the
       // launcher an in-app restart starts don't inherit it.
-      unsafe { env::remove_var(SELF_UPDATED) };
+      unsafe {
+         env::remove_var(SELF_UPDATED);
+         env::remove_var(SELF_UPDATED_LEGACY);
+      };
       let mut args = env::args_os().skip(1).peekable();
       if let Some(pid) = wait_pid(&mut args)? {
          wait_for_exit(pid, Duration::from_secs(15));
@@ -463,9 +468,12 @@ mod windows {
       // SAFETY: the launcher is single-threaded. Discord and its restart helper
       // inherit these settings with the rest of the environment.
       unsafe {
-         env::set_var("SUNBIRD_RESTART_EXE", launcher);
+         env::set_var("VIOLYTRA_RESTART_EXE", &launcher);
+         env::set_var("VIOLYTRA_RESTART_ARGS", OsString::from_wide(&restart_args));
+         env::set_var("SUNBIRD_RESTART_EXE", &launcher);
          env::set_var("SUNBIRD_RESTART_ARGS", OsString::from_wide(&restart_args));
          if no_runtime {
+            env::set_var("VIOLYTRA_GATE_ONLY", "1");
             env::set_var("SUNBIRD_GATE_ONLY", "1");
          }
       }
