@@ -1,0 +1,46 @@
+name: Sign APKs
+on:
+  workflow_dispatch:
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Android build-tools
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          echo "BT=$BT" >> $GITHUB_ENV
+      - name: Download APKs
+        run: |
+          mkdir -p out
+          gh release download phoenix-bootstrap-2026.11.30 -R Violytra/violytra-phoenix -p "violytra-phoenix-357200-*.apk" -D out
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Sign APKs
+        run: |
+          set -euo pipefail
+          for apk in out/violytra-phoenix-357200-*.apk; do
+            base=$(basename "$apk")
+            aligned="out/aligned-$base"
+            signed="out/signed-$base"
+            "$BT/zipalign" -p -f 4 "$apk" "$aligned"
+            "$BT/apksigner" sign \
+              --key crates/patcher/keys/phoenix.pk8 \
+              --cert crates/patcher/keys/phoenix.der \
+              --lineage crates/patcher/keys/lineage \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --min-sdk-version 28 \
+              --out "$signed" \
+              "$aligned"
+            "$BT/apksigner" verify --verbose "$signed"
+            mv "$signed" "$apk"
+          done
+      - name: Upload signed APKs
+        run: |
+          gh release upload phoenix-bootstrap-2026.11.30 out/violytra-phoenix-357200-*.apk -R Violytra/violytra-phoenix --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
