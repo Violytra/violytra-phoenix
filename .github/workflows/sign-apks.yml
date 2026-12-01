@@ -18,14 +18,17 @@ jobs:
           gh release download phoenix-bootstrap-2026.11.30 -R Violytra/violytra-phoenix -p "violytra-phoenix-357200-*.apk" -D out
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Sign APKs
+      - name: Sign APKs (v2+v3 lineage + v1v2v3 compat)
         run: |
           set -euo pipefail
           for apk in out/violytra-phoenix-357200-*.apk; do
-            base=$(basename "$apk")
-            aligned="out/aligned-$base"
-            signed="out/signed-$base"
+            [[ "$apk" == *-compat.apk ]] && continue
+            base=$(basename "$apk" .apk)
+            aligned="out/aligned-$base.apk"
+            signed="out/signed-$base.apk"
+            compat="out/${base}-compat.apk"
             "$BT/zipalign" -p -f 4 "$apk" "$aligned"
+            # v2+v3 with lineage (keeps rotation proof)
             "$BT/apksigner" sign \
               --key crates/patcher/keys/phoenix.pk8 \
               --cert crates/patcher/keys/phoenix.der \
@@ -38,6 +41,18 @@ jobs:
               "$aligned"
             "$BT/apksigner" verify --verbose "$signed"
             mv "$signed" "$apk"
+            # compat: v1+v2+v3 without lineage for broad installer compatibility
+            "$BT/zipalign" -p -f 4 "$apk" "out/aligned-compat-$base.apk"
+            "$BT/apksigner" sign \
+              --key crates/patcher/keys/phoenix.pk8 \
+              --cert crates/patcher/keys/phoenix.der \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --min-sdk-version 28 \
+              --out "$compat" \
+              "out/aligned-compat-$base.apk"
+            "$BT/apksigner" verify --verbose "$compat"
           done
       - name: Upload signed APKs
         run: |
