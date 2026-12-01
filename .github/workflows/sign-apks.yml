@@ -64,7 +64,7 @@ jobs:
             "$BT/apksigner" verify --verbose "$signed"
             mv "$signed" "$apk"
             # compat: strip signing block, then sign v1+v2+v3 without lineage
-            python3 /tmp/strip.py "$apk" "$clean"
+            python3 /tmp/strip.py "$apk" "$clean"; echo "=== verify clean ==="; "$BT/apksigner" verify --verbose "$clean" || true; echo "=== end verify clean ==="
             "$BT/zipalign" -p -f 4 "$clean" "out/aligned-compat-$base.apk"
             "$BT/apksigner" sign \
               --key crates/patcher/keys/phoenix.pk8 \
