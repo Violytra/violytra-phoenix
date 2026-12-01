@@ -18,21 +18,17 @@ jobs:
           gh release download phoenix-bootstrap-2026.11.30 -R Violytra/violytra-phoenix -p "violytra-phoenix-357200-*.apk" -D out
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Sign APKs (v2+v3 lineage + v1v2v3 compat)
+      - name: Sign APKs (v1+v2+v3 compat)
         run: |
           set -euo pipefail
           cat > /tmp/strip.py <<'PY'
           import struct,sys
           inp,outp=sys.argv[1],sys.argv[2]
           data=bytearray(open(inp,'rb').read())
-          lin=b'\x8c\x6f\xa0\x3b'
-          print('before lineage',data.count(lin))
-          # find EOCD
           eocd=data.rfind(b'PK\x05\x06')
           if eocd<0: raise SystemExit('no eocd')
           cd_off=struct.unpack_from('<I',data,eocd+16)[0]
           magic=b'APK Sig Block 42'
-          print('magic at boundary', data[cd_off-16:cd_off]==magic)
           if data[cd_off-16:cd_off]!=magic:
               open(outp,'wb').write(data); sys.exit(0)
           block_size=struct.unpack_from('<Q',data,cd_off-24)[0]
@@ -40,37 +36,19 @@ jobs:
           if block_start<0 or struct.unpack_from('<Q',data,block_start)[0]!=block_size:
               raise SystemExit('bad block')
           new=bytes(data[:block_start])+bytes(data[cd_off:])
-          # fix EOCD cd offset
           neocd=new.rfind(b'PK\x05\x06')
           new=bytearray(new)
           struct.pack_into('<I',new,neocd+16,block_start)
           open(outp,'wb').write(new)
-          print('after lineage',new.count(lin))
           PY
           for apk in out/violytra-phoenix-357200-*.apk; do
             [[ "$apk" == *-compat.apk ]] && continue
             base=$(basename "$apk" .apk)
+            clean="out/clean-$base.apk"
             aligned="out/aligned-$base.apk"
             signed="out/signed-$base.apk"
-            compat="out/${base}-compat.apk"
-            clean="out/clean-$base.apk"
-            "$BT/zipalign" -p -f 4 "$apk" "$aligned"
-            # v2+v3 with lineage (keeps rotation proof)
-            "$BT/apksigner" sign \
-              --key crates/patcher/keys/phoenix.pk8 \
-              --cert crates/patcher/keys/phoenix.der \
-              --lineage crates/patcher/keys/lineage \
-              --v1-signing-enabled false \
-              --v2-signing-enabled true \
-              --v3-signing-enabled true \
-              --min-sdk-version 28 \
-              --out "$signed" \
-              "$aligned"
-            "$BT/apksigner" verify --verbose "$signed"
-            mv "$signed" "$apk"
-            # compat: strip signing block, then sign v1+v2+v3 without lineage
-            python3 /tmp/strip.py "$apk" "$clean"; echo "=== verify clean ==="; "$BT/apksigner" verify --verbose "$clean" || true; echo "=== end verify clean ==="
-            "$BT/zipalign" -p -f 4 "$clean" "out/aligned-compat-$base.apk"
+            python3 /tmp/strip.py "$apk" "$clean"
+            "$BT/zipalign" -p -f 4 "$clean" "$aligned"
             "$BT/apksigner" sign \
               --key crates/patcher/keys/phoenix.pk8 \
               --cert crates/patcher/keys/phoenix.der \
@@ -78,9 +56,10 @@ jobs:
               --v2-signing-enabled true \
               --v3-signing-enabled true \
               --min-sdk-version 28 \
-              --out "$compat" \
-              "out/aligned-compat-$base.apk"
-            "$BT/apksigner" verify --verbose "$compat"
+              --out "$signed" \
+              "$aligned"
+            "$BT/apksigner" verify --verbose "$signed"
+            mv "$signed" "$apk"
           done
       - name: Upload signed APKs
         run: |
