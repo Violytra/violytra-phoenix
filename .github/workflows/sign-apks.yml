@@ -33,7 +33,7 @@ jobs:
           if data[cd_off-16:cd_off]!=magic:
               open(outp,'wb').write(data); sys.exit(0)
           block_size=struct.unpack_from('<Q',data,cd_off-24)[0]
-          block_start=cd_off - block_size
+          block_start=cd_off - 8 - block_size
           if block_start<0 or struct.unpack_from('<Q',data,block_start)[0]!=block_size:
               raise SystemExit('bad block')
           new=bytes(data[:block_start])+bytes(data[cd_off:])
