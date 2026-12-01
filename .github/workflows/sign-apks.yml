@@ -30,7 +30,7 @@ jobs:
               --key crates/patcher/keys/phoenix.pk8 \
               --cert crates/patcher/keys/phoenix.der \
               --lineage crates/patcher/keys/lineage \
-              --v1-signing-enabled true \
+              --v1-signing-enabled false \
               --v2-signing-enabled true \
               --v3-signing-enabled true \
               --min-sdk-version 28 \
