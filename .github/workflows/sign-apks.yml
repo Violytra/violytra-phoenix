@@ -18,11 +18,30 @@ jobs:
           gh release download phoenix-bootstrap-2026.11.30 -R Violytra/violytra-phoenix -p "violytra-phoenix-357200-*.apk" -D out
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Install tools
-        run: pip install apksigtool
       - name: Sign APKs (v2+v3 lineage + v1v2v3 compat)
         run: |
           set -euo pipefail
+          cat > /tmp/strip.py <<'PY'
+          import struct,sys
+          inp,outp=sys.argv[1],sys.argv[2]
+          data=bytearray(open(inp,'rb').read())
+          # find EOCD
+          eocd=data.rfind(b'PK\x05\x06')
+          if eocd<0: raise SystemExit('no eocd')
+          cd_off=struct.unpack_from('<I',data,eocd+16)[0]
+          magic=b'APK Sig Block 42'
+          if data[cd_off-16:cd_off]!=magic:
+              open(outp,'wb').write(data); sys.exit(0)
+          block_size=struct.unpack_from('<Q',data,cd_off-24)[0]
+          block_start=cd_off - block_size
+          if block_start<0 or struct.unpack_from('<Q',data,block_start)[0]!=block_size:
+              raise SystemExit('bad block')
+          new=bytes(data[:block_start])+bytes(data[cd_off:])
+          # fix EOCD cd offset
+          neocd=new.rfind(b'PK\x05\x06')
+          struct.pack_into('<I',new:=bytearray(new),neocd+16,block_start)
+          open(outp,'wb').write(new)
+          PY
           for apk in out/violytra-phoenix-357200-*.apk; do
             [[ "$apk" == *-compat.apk ]] && continue
             base=$(basename "$apk" .apk)
@@ -44,8 +63,8 @@ jobs:
               "$aligned"
             "$BT/apksigner" verify --verbose "$signed"
             mv "$signed" "$apk"
-            # compat: strip old signatures, then sign v1+v2+v3 without lineage
-            apksigtool clean "$apk" "$clean"
+            # compat: strip signing block, then sign v1+v2+v3 without lineage
+            python3 /tmp/strip.py "$apk" "$clean"
             "$BT/zipalign" -p -f 4 "$clean" "out/aligned-compat-$base.apk"
             "$BT/apksigner" sign \
               --key crates/patcher/keys/phoenix.pk8 \
