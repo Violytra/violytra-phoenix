@@ -18,6 +18,8 @@ jobs:
           gh release download phoenix-bootstrap-2026.11.30 -R Violytra/violytra-phoenix -p "violytra-phoenix-357200-*.apk" -D out
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Install tools
+        run: pip install apksigtool
       - name: Sign APKs (v2+v3 lineage + v1v2v3 compat)
         run: |
           set -euo pipefail
@@ -27,6 +29,7 @@ jobs:
             aligned="out/aligned-$base.apk"
             signed="out/signed-$base.apk"
             compat="out/${base}-compat.apk"
+            clean="out/clean-$base.apk"
             "$BT/zipalign" -p -f 4 "$apk" "$aligned"
             # v2+v3 with lineage (keeps rotation proof)
             "$BT/apksigner" sign \
@@ -41,8 +44,9 @@ jobs:
               "$aligned"
             "$BT/apksigner" verify --verbose "$signed"
             mv "$signed" "$apk"
-            # compat: v1+v2+v3 without lineage for broad installer compatibility
-            "$BT/zipalign" -p -f 4 "$apk" "out/aligned-compat-$base.apk"
+            # compat: strip old signatures, then sign v1+v2+v3 without lineage
+            apksigtool clean "$apk" "$clean"
+            "$BT/zipalign" -p -f 4 "$clean" "out/aligned-compat-$base.apk"
             "$BT/apksigner" sign \
               --key crates/patcher/keys/phoenix.pk8 \
               --cert crates/patcher/keys/phoenix.der \
