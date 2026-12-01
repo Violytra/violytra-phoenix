@@ -25,11 +25,14 @@ jobs:
           import struct,sys
           inp,outp=sys.argv[1],sys.argv[2]
           data=bytearray(open(inp,'rb').read())
+          lin=b'\x8c\x6f\xa0\x3b'
+          print('before lineage',data.count(lin))
           # find EOCD
           eocd=data.rfind(b'PK\x05\x06')
           if eocd<0: raise SystemExit('no eocd')
           cd_off=struct.unpack_from('<I',data,eocd+16)[0]
           magic=b'APK Sig Block 42'
+          print('magic at boundary', data[cd_off-16:cd_off]==magic)
           if data[cd_off-16:cd_off]!=magic:
               open(outp,'wb').write(data); sys.exit(0)
           block_size=struct.unpack_from('<Q',data,cd_off-24)[0]
@@ -39,8 +42,10 @@ jobs:
           new=bytes(data[:block_start])+bytes(data[cd_off:])
           # fix EOCD cd offset
           neocd=new.rfind(b'PK\x05\x06')
-          struct.pack_into('<I',new:=bytearray(new),neocd+16,block_start)
+          new=bytearray(new)
+          struct.pack_into('<I',new,neocd+16,block_start)
           open(outp,'wb').write(new)
+          print('after lineage',new.count(lin))
           PY
           for apk in out/violytra-phoenix-357200-*.apk; do
             [[ "$apk" == *-compat.apk ]] && continue
